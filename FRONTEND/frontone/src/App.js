@@ -23,11 +23,17 @@ function App() {
     const token = localStorage.getItem('token');
     const userData = localStorage.getItem('user');
     
-    if (token && userData) {
-      const parsedUser = JSON.parse(userData);
-      console.log('Loading user from storage:', parsedUser);
-      setUser(parsedUser);
-      setCurrentView('dashboard');
+    if (token && userData && userData !== 'undefined') {
+      try {
+        const parsedUser = JSON.parse(userData);
+        console.log('Loading user from storage:', parsedUser);
+        setUser(parsedUser);
+        setCurrentView('dashboard');
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     }
   }, []);
 
@@ -106,7 +112,15 @@ function App() {
       case 'dashboard':
         // Force correct dashboard based on stored user role
         const storedUser = localStorage.getItem('user');
-        const currentUser = storedUser ? JSON.parse(storedUser) : user;
+        let currentUser = user;
+        if (storedUser && storedUser !== 'undefined') {
+          try {
+            currentUser = JSON.parse(storedUser);
+          } catch (error) {
+            console.error('Error parsing stored user:', error);
+            currentUser = user;
+          }
+        }
         
         return currentUser && currentUser.role === 'mentor' ? (
           <MentorCallHandler user={currentUser}>

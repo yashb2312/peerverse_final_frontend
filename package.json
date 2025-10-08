@@ -1,0 +1,17 @@
+{
+  "name": "peerverse-final",
+  "version": "1.0.0",
+  "description": "PeerSync - Mentorship Platform",
+  "main": "BACKEND/api/index.js",
+  "scripts": {
+    "dev": "cd BACKEND && node server.js",
+    "build": "cd FRONTEND/frontone && npm install && npm run build",
+    "start": "cd BACKEND && node server.js",
+    "vercel-build": "cd FRONTEND/frontone && npm install && npm run build"
+  },
+  "engines": {
+    "node": ">=18.x"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

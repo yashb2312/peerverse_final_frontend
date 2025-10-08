@@ -10,9 +10,6 @@ const Login = ({ onLogin, onSwitchToSignup, onForgotPassword }) => {
     password: '',
     role: ''
   });
-  const [otp, setOtp] = useState('');
-  const [showOtpInput, setShowOtpInput] = useState(false);
-  const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -28,9 +25,10 @@ const Login = ({ onLogin, onSwitchToSignup, onForgotPassword }) => {
 
     try {
       const response = await axios.post(`${config.API_BASE_URL}/login`, formData);
-      setUserId(response.data.userId);
-      setShowOtpInput(true);
-      setError('');
+      
+      localStorage.setItem('token', response.data.token);
+      localStorage.setItem('user', JSON.stringify(response.data.user));
+      onLogin(response.data.user);
     } catch (error) {
       setError(error.response?.data?.error || 'Login failed');
     } finally {
@@ -38,56 +36,11 @@ const Login = ({ onLogin, onSwitchToSignup, onForgotPassword }) => {
     }
   };
 
-  const handleOtpVerification = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const response = await axios.post(`${config.API_BASE_URL}/verify-login`, {
-        otp,
-        userId
-      });
-      
-      localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      onLogin(response.data.user);
-    } catch (error) {
-      setError(error.response?.data?.error || 'OTP verification failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (showOtpInput) {
-    return (
-      <div className="auth-container">
-        <div className="auth-card">
-          <h2>Email Verification</h2>
-          <p>We've sent an OTP to your registered email</p>
-          <form onSubmit={handleOtpVerification}>
-            <input
-              type="text"
-              placeholder="Enter 6-digit OTP"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              maxLength="6"
-              required
-            />
-            {error && <div className="error">{error}</div>}
-            <button type="submit" disabled={loading}>
-              {loading ? 'Verifying...' : 'Verify OTP'}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="auth-container">
-        <div className="auth-card">
-          <h1>PeerVerse</h1>
-          <h2>Sign In</h2>
+      <div className="auth-card">
+        <h1>PeerVerse</h1>
+        <h2>Sign In</h2>
         <form onSubmit={handleLogin}>
           <select
             name="role"
@@ -129,7 +82,7 @@ const Login = ({ onLogin, onSwitchToSignup, onForgotPassword }) => {
             Sign Up
           </button>
         </div>
-        </div>
+      </div>
     </div>
   );
 };

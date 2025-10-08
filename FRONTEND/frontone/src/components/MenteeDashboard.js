@@ -632,18 +632,18 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
           </nav>
         </div>
         <div className="header-right">
+          <div className="user-profile-left">
+            <img src={menteeProfile?.profile_picture || "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNFMUU1RTkiLz4KPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeD0iMTIiIHk9IjEyIj4KPHBhdGggZD0iTTEyIDEyQzE0LjIwOTEgMTIgMTYgMTAuMjA5MSAxNiA4QzE2IDUuNzkwODYgMTQuMjA5MSA0IDEyIDRDOS43OTA4NiA0IDggNS43OTA4NiA4IDhDOCAxMC4yMDkxIDkuNzkwODYgMTIgMTIgMTJaIiBmaWxsPSIjNjY3RUVBIi8+CjxwYXRoIGQ9Ik0xMiAxNEM5LjMzIDEzLjk5IDcuMDEgMTUuNjIgNiAxOEMxMC4wMSAyMCAxMy45OSAyMCAxOCAxOEMxNi45OSAxNS42MiAxNC42NyAxMy45OSAxMiAxNFoiIGZpbGw9IiM2NjdFRUEiLz4KPHN2Zz4KPHN2Zz4="} alt="Profile" />
+            <span>{menteeProfile?.name || user.username}</span>
+          </div>
           <button 
-            className="notification-btn"
+            className="notification-nav-btn"
             onClick={() => setShowNotifications(true)}
           >
             🔔
             {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
           </button>
-          <div className="user-profile">
-            <img src={menteeProfile?.profile_picture || "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNFMUU1RTkiLz4KPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeD0iMTIiIHk9IjEyIj4KPHBhdGggZD0iTTEyIDEyQzE0LjIwOTEgMTIgMTYgMTAuMjA5MSAxNiA4QzE2IDUuNzkwODYgMTQuMjA5MSA0IDEyIDRDOS43OTA4NiA0IDggNS43OTA4NiA4IDhDOCAxMC4yMDkxIDkuNzkwODYgMTIgMTIgMTJaIiBmaWxsPSIjNjY3RUVBIi8+CjxwYXRoIGQ9Ik0xMiAxNEM5LjMzIDEzLjk5IDcuMDEgMTUuNjIgNiAxOEMxMC4wMSAyMCAxMy45OSAyMCAxOCAxOEMxNi45OSAxNS42MiAxNC42NyAxMy45OSAxMiAxNFoiIGZpbGw9IiM2NjdFRUEiLz4KPHN2Zz4KPHN2Zz4="} alt="Profile" />
-            <span>{menteeProfile?.name || user.username}</span>
-            <button onClick={onLogout} className="logout-btn">Logout</button>
-          </div>
+          <button onClick={onLogout} className="logout-btn">Logout</button>
         </div>
       </header>
 
@@ -730,50 +730,7 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
             </div>
           </div>
 
-          {/* Quick Actions */}
-          <div className="quick-actions">
-            <div className="quick-actions-container">
-              <button className="quick-action-btn" onClick={() => {
-                setSelectedInterest('');
-                setSearchQuery('');
-                setShowInterestBrowser(false);
-                setFilteredMentors(mentors);
-              }}>
-                🔍 All Mentors
-              </button>
-              <button className="quick-action-btn" onClick={() => {
-                setSelectedInterest('JavaScript');
-                setShowInterestBrowser(false);
-                setTimeout(handleSearch, 100);
-              }}>
-                💻 JavaScript
-              </button>
-              <button className="quick-action-btn" onClick={() => {
-                setSelectedInterest('Python');
-                setShowInterestBrowser(false);
-                setTimeout(handleSearch, 100);
-              }}>
-                🐍 Python
-              </button>
-              <button className="quick-action-btn" onClick={() => {
-                setSelectedInterest('DSA');
-                setShowInterestBrowser(false);
-                setTimeout(handleSearch, 100);
-              }}>
-                🧮 DSA
-              </button>
-              {(selectedInterest || searchQuery) && (
-                <button className="quick-action-btn clear-btn" onClick={() => {
-                  setSelectedInterest('');
-                  setSearchQuery('');
-                  setShowInterestBrowser(false);
-                  setFilteredMentors(mentors);
-                }}>
-                  ❌ Clear {selectedInterest ? `Filter: ${selectedInterest}` : `Search: ${searchQuery}`}
-                </button>
-              )}
-            </div>
-          </div>
+
 
           {/* Mentors Grid */}
           <div className="mentors-section">

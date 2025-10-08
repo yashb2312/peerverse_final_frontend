@@ -1,3 +1,8 @@
+/* Global Font Family */
+* {
+  font-family: sans-serif !important;
+}
+
 .sessions-panel {
   padding: 20px;
   max-width: 1200px;
@@ -20,17 +25,30 @@
 }
 
 .refresh-btn {
-  background: #f5f5f5;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 8px 12px;
+  background: white;
+  border: 2px solid #F1C69D;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  font-size: 16px;
-  transition: all 0.2s ease;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.4s ease;
 }
 
 .refresh-btn:hover {
-  background: #e0e0e0;
+  transform: scale(1.1);
+  box-shadow: 0 0 8px #F1C69D, 0 0 15px #F1C69D, 0 0 20px #F1C69D;
+  animation: refreshElectricGlow 0.6s ease-in-out;
+}
+
+@keyframes refreshElectricGlow {
+  0% { box-shadow: 0 0 3px #F1C69D; }
+  50% { box-shadow: 0 0 10px #F1C69D, 0 0 18px #F1C69D; }
+  100% { box-shadow: 0 0 8px #F1C69D, 0 0 15px #F1C69D, 0 0 20px #F1C69D; }
 }
 
 .sessions-list {
@@ -40,21 +58,30 @@
 }
 
 .session-card {
-  background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  background: linear-gradient(135deg, rgba(198, 187, 249, 0.2) 0%, rgba(183, 167, 243, 0.2) 50%, rgba(169, 147, 237, 0.2) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 16px !important;
+  padding: 24px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
+  transition: all 0.3s ease !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 16px !important;
 }
 
 .session-card:hover {
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-  transform: translateY(-4px);
-  border-color: #1a73e8;
+  transform: translateY(-8px) scale(1.02) !important;
+  box-shadow: 0 0 15px #6772D8, 0 0 25px #6772D8, 0 0 35px #6772D8 !important;
+  border: 2px solid #6772D8 !important;
+  animation: sessionCardElectricGlow 0.6s ease-in-out !important;
+}
+
+@keyframes sessionCardElectricGlow {
+  0% { box-shadow: 0 0 5px #6772D8; }
+  50% { box-shadow: 0 0 20px #6772D8, 0 0 30px #6772D8; }
+  100% { box-shadow: 0 0 15px #6772D8, 0 0 25px #6772D8, 0 0 35px #6772D8; }
 }
 
 .session-avatar {
@@ -216,9 +243,15 @@
 }
 
 .no-sessions {
-  text-align: center;
-  padding: 40px;
-  color: #666;
+  text-align: center !important;
+  padding: 40px !important;
+  color: #666 !important;
+  background: linear-gradient(135deg, rgba(198, 187, 249, 0.2) 0%, rgba(183, 167, 243, 0.2) 50%, rgba(169, 147, 237, 0.2) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
 }
 
 .loading {
@@ -226,6 +259,12 @@
   padding: 40px;
   color: #666;
   font-size: 16px;
+  background: linear-gradient(135deg, rgba(198, 187, 249, 0.2) 0%, rgba(183, 167, 243, 0.2) 50%, rgba(169, 147, 237, 0.2) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
 }
 
 .session-expired {

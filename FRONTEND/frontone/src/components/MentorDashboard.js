@@ -157,21 +157,21 @@ const MentorDashboard = ({ user, onLogout }) => {
       </div>
 
       <div className="stats-section">
-        <div className="stat-card">
-          <h4>Total Sessions</h4>
+        <div className="stat-card total-sessions">
           <span className="stat-number">{stats.totalSessions}</span>
+          <h4>Total Sessions</h4>
         </div>
-        <div className="stat-card">
-          <h4>Completed Sessions</h4>
+        <div className="stat-card completed-sessions">
           <span className="stat-number">{stats.completedSessions}</span>
+          <h4>Completed Sessions</h4>
         </div>
-        <div className="stat-card">
-          <h4>Total Blogs</h4>
+        <div className="stat-card total-blogs">
           <span className="stat-number">{stats.totalBlogs}</span>
+          <h4>Total Blogs</h4>
         </div>
-        <div className="stat-card">
-          <h4>Wallet Balance</h4>
+        <div className="stat-card wallet-balance">
           <span className="stat-number">₹{stats.walletBalance}</span>
+          <h4>Wallet Balance</h4>
         </div>
       </div>
 
@@ -236,15 +236,6 @@ const MentorDashboard = ({ user, onLogout }) => {
     
     return (
       <div className="blogs-content">
-        <div className="blogs-header">
-          <h3>My Blogs</h3>
-          <button 
-            className="create-blog-btn"
-            onClick={() => setShowCreateBlog(true)}
-          >
-            ➕ Create Blog
-          </button>
-        </div>
         <BlogSection user={user} userRole="mentor" />
       </div>
     );
@@ -414,37 +405,43 @@ const MentorDashboard = ({ user, onLogout }) => {
             className={`nav-btn ${activeTab === 'home' ? 'active' : ''}`}
             onClick={() => setActiveTab('home')}
           >
-            🏠 Home
+            <span className="btn-icon">🏠</span>
+            <span className="btn-text">Home</span>
           </button>
           <button 
             className={`nav-btn ${activeTab === 'profile' ? 'active' : ''}`}
             onClick={() => setActiveTab('profile')}
           >
-            👤 Edit Profile
+            <span className="btn-icon">👤</span>
+            <span className="btn-text">Edit Profile</span>
           </button>
           <button 
             className={`nav-btn ${activeTab === 'sessions' ? 'active' : ''}`}
             onClick={() => setActiveTab('sessions')}
           >
-            📅 Sessions
+            <span className="btn-icon">📅</span>
+            <span className="btn-text">Sessions</span>
           </button>
           <button 
             className={`nav-btn ${activeTab === 'blogs' ? 'active' : ''}`}
             onClick={() => setActiveTab('blogs')}
           >
-            📝 Blogs
+            <span className="btn-icon">📝</span>
+            <span className="btn-text">Blogs</span>
           </button>
           <button 
             className={`nav-btn ${activeTab === 'community' ? 'active' : ''}`}
             onClick={() => setActiveTab('community')}
           >
-            👥 Community
+            <span className="btn-icon">👥</span>
+            <span className="btn-text">Community</span>
           </button>
           <button 
             className={`nav-btn ${activeTab === 'wallet' ? 'active' : ''}`}
             onClick={() => setActiveTab('wallet')}
           >
-            💰 Wallet
+            <span className="btn-icon">💰</span>
+            <span className="btn-text">Wallet</span>
           </button>
           <button 
             className={`nav-btn ${activeTab === 'notifications' ? 'active' : ''}`}
@@ -453,7 +450,8 @@ const MentorDashboard = ({ user, onLogout }) => {
               loadNotifications();
             }}
           >
-            🔔 Notifications
+            <span className="btn-icon">🔔</span>
+            <span className="btn-text">Notifications</span>
             {unreadCount > 0 && (
               <span className="notification-badge">{unreadCount}</span>
             )}
@@ -462,15 +460,23 @@ const MentorDashboard = ({ user, onLogout }) => {
             className={`nav-btn ${activeTab === 'settings' ? 'active' : ''}`}
             onClick={() => setActiveTab('settings')}
           >
-            ⚙ Settings
+            <span className="btn-icon">⚙</span>
+            <span className="btn-text">Settings</span>
           </button>
           <button className="nav-btn logout-btn" onClick={onLogout}>
-            🚪 Logout
+            <span className="btn-icon">🚪</span>
+            <span className="btn-text">Logout</span>
           </button>
         </nav>
       </div>
 
       <div className="main-content">
+        <div className="notification-bell" onClick={() => setShowNotifications(true)}>
+          <span className="bell-icon">🔔</span>
+          {unreadCount > 0 && (
+            <span className="notification-count">{unreadCount}</span>
+          )}
+        </div>
         {renderContent()}
       </div>
 

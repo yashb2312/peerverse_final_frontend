@@ -5,7 +5,7 @@ import config from '../config';
 import './Auth.css';
 
 const Signup = ({ onSignup, onSwitchToLogin }) => {
-  const [step, setStep] = useState(1); // 1: role selection, 2: form, 3: OTP
+  const [step, setStep] = useState(1); // 1: role selection, 2: form
   const [formData, setFormData] = useState({
     role: '',
     username: '',
@@ -13,8 +13,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
     phone: '',
     password: ''
   });
-  const [otp, setOtp] = useState('');
-  const [tempUserId, setTempUserId] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [usernameAvailable, setUsernameAvailable] = useState(null);
@@ -53,30 +51,12 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
 
     try {
       const response = await axios.post(`${config.API_BASE_URL}/signup`, formData);
-      setTempUserId(response.data.tempUserId);
-      setStep(3);
-    } catch (error) {
-      setError(error.response?.data?.error || 'Signup failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleOtpVerification = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const response = await axios.post(`${config.API_BASE_URL}/verify-signup`, {
-        otp,
-        tempUserId
-      });
       
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
       onSignup(response.data.user);
     } catch (error) {
-      setError(error.response?.data?.error || 'OTP verification failed');
+      setError(error.response?.data?.error || 'Signup failed');
     } finally {
       setLoading(false);
     }
@@ -109,31 +89,7 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
     );
   }
 
-  // Step 3: OTP Verification
-  if (step === 3) {
-    return (
-      <div className="auth-container">
-        <div className="auth-card">
-          <h2>Email Verification</h2>
-          <p>We've sent an OTP to {formData.email}</p>
-          <form onSubmit={handleOtpVerification}>
-            <input
-              type="text"
-              placeholder="Enter 6-digit OTP"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              maxLength="6"
-              required
-            />
-            {error && <div className="error">{error}</div>}
-            <button type="submit" disabled={loading}>
-              {loading ? 'Verifying...' : 'Verify & Complete Signup'}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
+
 
   // Step 2: Signup Form
   return (

@@ -4,7 +4,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "init-db": "node init-neon-db.js",
+    "test-db": "node test-neon.js",
+    "build": "npm install"
   },
   "dependencies": {
     "agora-token": "^2.0.5",

@@ -3,10 +3,21 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Pool } = require('pg');
-const mailjet = require('node-mailjet').apiConnect(
-  process.env.MAILJET_API_KEY,
-  process.env.MAILJET_SECRET_KEY
-);
+let mailjet = null;
+try {
+  if (process.env.MAILJET_API_KEY && process.env.MAILJET_SECRET_KEY && 
+      process.env.MAILJET_API_KEY !== 'placeholder_api_key') {
+    mailjet = require('node-mailjet').apiConnect(
+      process.env.MAILJET_API_KEY,
+      process.env.MAILJET_SECRET_KEY
+    );
+    console.log('✅ Mailjet configured successfully');
+  } else {
+    console.log('⚠️ Mailjet not configured - using console logging for emails');
+  }
+} catch (error) {
+  console.log('⚠️ Mailjet initialization failed - using console logging for emails');
+}
 const rateLimit = require('express-rate-limit');
 const axios = require('axios');
 const http = require('http');
@@ -31,7 +42,7 @@ const io = new Server(server, {
   transports: ['websocket', 'polling'],
   allowEIO3: true
 });
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // Cloudflare WebRTC Configuration
 const CLOUDFLARE_APP_ID = 'ccb11479d57e58d6450a4743bad9a1e8';
@@ -64,7 +75,7 @@ const clearCachePattern = (pattern) => {
 
 // Database connection
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: process.env.DATABASE_URL || 'postgresql://neondb_owner:npg_hqp6LX2UWlVA@ep-young-sound-adq39fqe-pooler.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
   ssl: { rejectUnauthorized: false }
 });
 
@@ -178,63 +189,13 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 // Apply rate limiter only to auth routes
 app.use('/api/login', limiter);
 app.use('/api/signup', limiter);
-app.use('/api/verify-login', limiter);
-app.use('/api/verify-signup', limiter);
 
 // Test endpoint
 app.get('/api/test', (req, res) => {
   res.json({ message: 'PeerVerse Backend is running!' });
 });
 
-// Generate OTP
-const generateOTP = () => Math.floor(100000 + Math.random() * 900000).toString();
 
-// Send OTP email
-const sendOTPEmail = async (email, otp, purpose) => {
-  const subject = purpose === 'signup' ? 'PeerVerse - Email Verification' : 
-                  purpose === 'login' ? 'PeerVerse - Login Verification' : 
-                  'PeerVerse - Password Reset';
-  
-  const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
-      <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-        <div style="text-align: center; margin-bottom: 30px;">
-          <h1 style="color: #2563eb; margin: 0; font-size: 28px;">PeerVerse</h1>
-          <p style="color: #666; margin: 5px 0 0 0;">Your Mentorship Platform</p>
-        </div>
-        <h2 style="color: #333; text-align: center; margin-bottom: 20px;">${purpose === 'signup' ? 'Email Verification' : purpose === 'login' ? 'Login Verification' : 'Password Reset'}</h2>
-        <div style="background-color: #f0f7ff; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
-          <p style="margin: 0 0 10px 0; color: #333;">Your OTP code is:</p>
-          <div style="font-size: 32px; font-weight: bold; color: #2563eb; letter-spacing: 4px; margin: 10px 0;">${otp}</div>
-        </div>
-        <p style="color: #666; text-align: center; margin: 20px 0;">This code will expire in 10 minutes.</p>
-        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
-          <p style="color: #999; font-size: 14px; margin: 0;">Visit us at <a href="https://www.peerverse.in" style="color: #2563eb;">www.peerverse.in</a></p>
-        </div>
-      </div>
-    </div>
-  `;
-
-  const request = mailjet.post('send', { version: 'v3.1' }).request({
-    Messages: [
-      {
-        From: {
-          Email: process.env.MAILJET_SENDER_EMAIL,
-          Name: 'PeerVerse'
-        },
-        To: [
-          {
-            Email: email
-          }
-        ],
-        Subject: subject,
-        HTMLPart: html
-      }
-    ]
-  });
-  
-  await request;
-};
 
 // Check username availability
 app.post('/api/check-username', async (req, res) => {
@@ -276,55 +237,11 @@ app.post('/api/signup', async (req, res) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Generate and send OTP
-    const otp = generateOTP();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-    await pool.query(
-      'INSERT INTO otp_codes (email, otp_code, purpose, expires_at) VALUES ($1, $2, $3, $4)',
-      [email, otp, 'signup', expiresAt]
-    );
-
-    try {
-      await sendOTPEmail(email, otp, 'signup');
-      const tempUserData = { username, email, phone, password: hashedPassword, role };
-      res.json({ 
-        message: 'OTP sent to email. Please verify to complete signup.',
-        tempUserId: Buffer.from(JSON.stringify(tempUserData)).toString('base64')
-      });
-    } catch (emailError) {
-      console.error('Email sending failed:', emailError);
-      res.status(500).json({ error: 'Failed to send OTP email. Please try again.' });
-    }
-  } catch (error) {
-    console.error('Signup error:', error);
-    res.status(500).json({ error: 'Server error: ' + error.message });
-  }
-});
-
-// Verify signup OTP
-app.post('/api/verify-signup', async (req, res) => {
-  try {
-    const { otp, tempUserId } = req.body;
-    const userData = JSON.parse(Buffer.from(tempUserId, 'base64').toString());
-
-    const otpResult = await pool.query(
-      'SELECT * FROM otp_codes WHERE email = $1 AND otp_code = $2 AND purpose = $3 AND expires_at > NOW() AND is_used = FALSE',
-      [userData.email, otp, 'signup']
-    );
-
-    if (otpResult.rows.length === 0) {
-      return res.status(400).json({ error: 'Invalid or expired OTP' });
-    }
-
-    // Create user
+    // Create user directly without OTP
     const result = await pool.query(
       'INSERT INTO users (username, email, phone, password_hash, role, is_verified) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, username, email, role',
-      [userData.username, userData.email, userData.phone, userData.password, userData.role, true]
+      [username, email, phone, hashedPassword, role, true]
     );
-
-    // Mark OTP as used
-    await pool.query('UPDATE otp_codes SET is_used = TRUE WHERE id = $1', [otpResult.rows[0].id]);
 
     const token = jwt.sign(
       { userId: result.rows[0].id, role: result.rows[0].role },
@@ -338,18 +255,20 @@ app.post('/api/verify-signup', async (req, res) => {
       user: result.rows[0]
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Server error' });
+    console.error('Signup error:', error);
+    res.status(500).json({ error: 'Server error: ' + error.message });
   }
 });
 
-// Login
+
+
+// Login - Direct email/password authentication
 app.post('/api/login', async (req, res) => {
   try {
     const { email, password, role } = req.body;
 
     const result = await pool.query(
-      'SELECT * FROM users WHERE email = $1 AND role = $2 AND is_verified = TRUE',
+      'SELECT * FROM users WHERE email = $1 AND role = $2',
       [email, role]
     );
 
@@ -364,55 +283,8 @@ app.post('/api/login', async (req, res) => {
       return res.status(400).json({ error: 'Invalid credentials' });
     }
 
-    // Generate and send login OTP
-    const otp = generateOTP();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-    await pool.query(
-      'INSERT INTO otp_codes (email, otp_code, purpose, expires_at) VALUES ($1, $2, $3, $4)',
-      [user.email, otp, 'login', expiresAt]
-    );
-
-    try {
-      await sendOTPEmail(user.email, otp, 'login');
-      res.json({
-        message: 'OTP sent to email for verification',
-        userId: user.id
-      });
-    } catch (emailError) {
-      console.error('Email sending failed:', emailError);
-      res.status(500).json({ error: 'Failed to send OTP email. Please try again.' });
-    }
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Server error' });
-  }
-});
-
-// Verify login OTP
-app.post('/api/verify-login', async (req, res) => {
-  try {
-    const { otp, userId } = req.body;
-
-    const user = await pool.query('SELECT * FROM users WHERE id = $1', [userId]);
-    if (user.rows.length === 0) {
-      return res.status(400).json({ error: 'User not found' });
-    }
-
-    const otpResult = await pool.query(
-      'SELECT * FROM otp_codes WHERE email = $1 AND otp_code = $2 AND purpose = $3 AND expires_at > NOW() AND is_used = FALSE',
-      [user.rows[0].email, otp, 'login']
-    );
-
-    if (otpResult.rows.length === 0) {
-      return res.status(400).json({ error: 'Invalid or expired OTP' });
-    }
-
-    // Mark OTP as used
-    await pool.query('UPDATE otp_codes SET is_used = TRUE WHERE id = $1', [otpResult.rows[0].id]);
-
     const token = jwt.sign(
-      { userId: user.rows[0].id, role: user.rows[0].role },
+      { userId: user.id, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: '24h' }
     );
@@ -421,10 +293,10 @@ app.post('/api/verify-login', async (req, res) => {
       message: 'Login successful',
       token,
       user: {
-        id: user.rows[0].id,
-        username: user.rows[0].username,
-        email: user.rows[0].email,
-        role: user.rows[0].role
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role
       }
     });
   } catch (error) {
@@ -432,6 +304,8 @@ app.post('/api/verify-login', async (req, res) => {
     res.status(500).json({ error: 'Server error' });
   }
 });
+
+
 
 // Forgot password
 app.post('/api/forgot-password', async (req, res) => {
@@ -2318,6 +2192,4 @@ if (process.env.VERCEL !== '1') {
 }
 
 // Export the Express app for Vercel
-module.exports = (req, res) => {
-  return app(req, res);
-};
+module.exports = app;
