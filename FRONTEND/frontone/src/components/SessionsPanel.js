@@ -218,7 +218,7 @@ const SessionsPanel = ({ user, onJoinSession }) => {
     <div className="sessions-panel">
       <div className="sessions-header">
         <h2>Video Call Sessions</h2>
-        <button onClick={loadSessions} className="refresh-btn">🔄</button>
+        <button onClick={loadSessions} className="refresh-btn">↻</button>
       </div>
       
       <div className="sessions-list">

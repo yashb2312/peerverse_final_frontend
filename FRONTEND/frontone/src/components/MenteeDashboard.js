@@ -65,7 +65,26 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
 
   useEffect(() => {
     loadMentors();
+    loadTopBlogs();
   }, []);
+
+  const loadTopBlogs = async () => {
+    setBlogsLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${config.API_BASE_URL}/blogs`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      const blogsData = response.data.blogs || [];
+      // Get top 9 blogs (you can sort by likes, date, etc.)
+      setTopBlogs(blogsData.slice(0, 9));
+    } catch (error) {
+      console.error('Failed to load top blogs:', error);
+    } finally {
+      setBlogsLoading(false);
+    }
+  };
 
   const loadMentors = async () => {
     setLoading(true);
@@ -269,6 +288,9 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
     hoursLearned: 0
   });
   const [showInterestBrowser, setShowInterestBrowser] = useState(false);
+  const [expandedInterests, setExpandedInterests] = useState({});
+  const [topBlogs, setTopBlogs] = useState([]);
+  const [blogsLoading, setBlogsLoading] = useState(false);
 
   const mainInterests = [
     'PLACEMENT',
@@ -495,9 +517,6 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
           <div className="mentor-basic-info">
             <h3>{mentor.name}</h3>
             <p className="mentor-college">{college}</p>
-            <div className="mentor-rating">
-              <span>⭐ {mentor.rating || 4.8} ({mentor.reviewCount || 25} reviews)</span>
-            </div>
           </div>
           <button 
             onClick={(e) => { e.stopPropagation(); handleFavorite(mentor.id); }} 
@@ -505,6 +524,10 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
           >
             {favorites.includes(mentor.id) ? '💖' : '🤍'}
           </button>
+        </div>
+        
+        <div className="mentor-rating">
+          <span>⭐ {mentor.rating || 4.8} ({mentor.reviewCount || 25} reviews)</span>
         </div>
         
         <div className="mentor-skills-section">
@@ -522,28 +545,13 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
         <div className="mentor-interests-section">
           <h4>Interests:</h4>
           <div className="interests-list">
-            {mentor.interestsByCategory && Object.keys(mentor.interestsByCategory).length > 0 ? (
-              <div className="interests-by-category-card">
-                {Object.entries(mentor.interestsByCategory).slice(0, 2).map(([category, tags]) => (
-                  tags && tags.length > 0 && (
-                    <div key={category} className="interest-category-card">
-                      <div className="category-name-card">{category.replace('_', ' ').toUpperCase()}</div>
-                      <div className="category-tags-card">
-                        {tags.slice(0, 2).map((tag, index) => (
-                          <span key={index} className="interest-tag-card">{tag}</span>
-                        ))}
-                        {tags.length > 2 && <span className="more-tags-card">+{tags.length - 2}</span>}
-                      </div>
-                    </div>
-                  )
-                ))}
-                {Object.keys(mentor.interestsByCategory).length > 2 && (
-                  <div className="more-categories">+{Object.keys(mentor.interestsByCategory).length - 2} more categories</div>
-                )}
-              </div>
-            ) : Array.isArray(mentor.interests) && mentor.interests.length > 0 ? (
-              mentor.interests.slice(0, 3).map((interest, index) => (
-                <span key={index} className="category-tag">{interest}</span>
+            {Array.isArray(mentor.interests) && mentor.interests.length > 0 ? (
+              mentor.interests.slice(0, 2).map((interest, index) => (
+                <span key={index} className="interest-tag">{interest}</span>
+              ))
+            ) : mentor.interestsByCategory && Object.keys(mentor.interestsByCategory).length > 0 ? (
+              Object.values(mentor.interestsByCategory).flat().slice(0, 2).map((tag, index) => (
+                <span key={index} className="interest-tag">{tag}</span>
               ))
             ) : (
               <span className="no-interests">No interests listed</span>
@@ -761,6 +769,57 @@ const MenteeDashboard = ({ user, onLogout, onJoinSession }) => {
                   <div className="no-mentors">
                     <h3>No mentors found</h3>
                     <p>Try adjusting your search criteria</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Top Blogs Section */}
+          <div className="home-blogs-section">
+            <div className="section-header">
+              <h2>Latest Blogs</h2>
+              <button 
+                onClick={() => setCurrentSection('blogs')}
+                className="view-all-btn"
+              >
+                View All →
+              </button>
+            </div>
+            
+            {blogsLoading ? (
+              <div className="loading-container">
+                <div className="loading-spinner"></div>
+                <p>Loading blogs...</p>
+              </div>
+            ) : (
+              <div className="home-blogs-grid">
+                {topBlogs.length > 0 ? (
+                  topBlogs.map(blog => (
+                    <div key={blog.id} className="home-blog-card" onClick={() => setCurrentSection('blogs')}>
+                      {blog.images && blog.images.length > 0 && (
+                        <div className="home-blog-image">
+                          <img src={blog.images[0]} alt={blog.title} />
+                        </div>
+                      )}
+                      <div className="home-blog-content">
+                        <h3>{blog.title}</h3>
+                        <p className="home-blog-description">{blog.description}</p>
+                        <div className="home-blog-meta">
+                          <span className="home-blog-author">By {blog.mentor_name}</span>
+                          <span className="home-blog-date">{new Date(blog.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <div className="home-blog-stats">
+                          <span>❤️ {blog.likes_count}</span>
+                          <span>💬 {blog.comments_count}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="no-blogs">
+                    <h3>No blogs available</h3>
+                    <p>Check back later for new content</p>
                   </div>
                 )}
               </div>

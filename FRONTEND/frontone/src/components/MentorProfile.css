@@ -1,6 +1,6 @@
 /* Global Font Family */
 * {
-  font-family: sans-serif !important;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif !important;
 }
 
 /* Mentor Profile Editor Styles */
@@ -29,8 +29,9 @@
 
 .profile-editor.embedded .editor-content {
   flex: 1;
-  overflow-y: auto;
-  padding: 20px;
+  overflow: hidden;
+  padding: 0;
+  height: 100%;
 }
 
 .profile-editor.embedded .step-navigation {
@@ -74,13 +75,17 @@
 .step-navigation {
   display: flex;
   padding: 20px;
-  gap: 15px;
+  gap: 10px;
   overflow-x: auto;
-  border-bottom: 1px solid #e1e5e9;
-  background: white;
+  border-bottom: 2px solid rgba(198, 187, 249, 0.2);
+  background: linear-gradient(135deg, rgba(198, 187, 249, 0.15) 0%, rgba(183, 167, 243, 0.15) 50%, rgba(169, 147, 237, 0.15) 100%);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
   justify-content: center;
-  max-width: 1200px;
+  max-width: 700px;
+  width: calc(100% - 120px);
   margin: 0 auto;
+  margin-left: calc(50% - 350px - 40px);
 }
 
 .step-btn {
@@ -181,17 +186,22 @@
 }
 
 .step-content {
-  padding: 30px 60px;
-  min-height: 400px;
-  max-width: 1000px;
-  margin: 0 auto;
-  background: linear-gradient(135deg, rgba(198, 187, 249, 0.2) 0%, rgba(183, 167, 243, 0.2) 50%, rgba(169, 147, 237, 0.2) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  padding: 40px;
+  height: calc(100vh - 200px);
+  max-width: 700px;
+  width: calc(100% - 120px);
+  margin: 0 60px;
+  background: linear-gradient(135deg, #e8ecff 0%, #dbeafe 100%);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid #e2e8f0;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  overflow: visible;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.step-content:has(.category-selection) {
+  overflow-y: auto;
 }
 
 .loading-container {
@@ -219,9 +229,11 @@
 }
 
 .step-content h3 {
-  color: #333;
+  color: #1e293b;
   margin-bottom: 20px;
   font-size: 1.5rem;
+  font-weight: 700;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 }
 
 .step-content input,
@@ -230,7 +242,7 @@
   width: 100%;
   padding: 12px;
   margin-bottom: 15px;
-  border: 2px solid #e1e5e9;
+  border: 2px solid #000000;
   border-radius: 6px;
   font-size: 14px;
   box-sizing: border-box;
@@ -244,14 +256,12 @@
 }
 
 .array-item {
-  background: linear-gradient(135deg, rgba(198, 187, 249, 0.15) 0%, rgba(183, 167, 243, 0.15) 50%, rgba(169, 147, 237, 0.15) 100%);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  background: transparent;
   padding: 20px;
   border-radius: 12px;
   margin-bottom: 15px;
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: none;
 }
 
 .date-row {
@@ -292,11 +302,11 @@
 }
 
 .form-section {
-  background: rgba(255, 255, 255, 0.6);
+  background: transparent;
   border-radius: 12px;
   padding: 25px;
   margin-bottom: 30px;
-  border: 1px solid rgba(102, 126, 234, 0.1);
+  border: 2px solid #000000;
 }
 
 .form-section h4 {
@@ -399,10 +409,10 @@
 }
 
 .category-selection {
-  background: rgba(248, 250, 252, 0.8);
+  background: transparent;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #000000;
   margin-bottom: 30px;
 }
 
@@ -461,10 +471,10 @@
 }
 
 .tag-selection {
-  background: rgba(248, 250, 252, 0.8);
+  background: transparent;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #000000;
   margin-bottom: 30px;
 }
 
@@ -479,10 +489,10 @@
   display: flex;
   gap: 15px;
   align-items: center;
-  background: rgba(248, 250, 252, 0.8);
+  background: transparent;
   padding: 20px;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: none;
 }
 
 .dropdown-group {
@@ -498,10 +508,10 @@
 }
 
 .selected-interests {
-  background: rgba(248, 250, 252, 0.8);
+  background: transparent;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #000000;
 }
 
 .selected-interests h4 {
@@ -584,7 +594,7 @@
   cursor: pointer;
   padding: 15px;
   border-radius: 12px;
-  background: rgba(248, 250, 252, 0.5);
+  background: transparent;
   border: 2px solid transparent;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -615,25 +625,27 @@
 }
 
 .editor-actions {
-  border-top: 1px solid #e1e5e9;
-  padding: 20px 60px;
-  margin-top: 30px;
-  max-width: 1000px;
-  margin-left: auto;
-  margin-right: auto;
+  padding: 30px 0;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  background: transparent;
+  border: none;
   overflow: visible;
 }
 
 .save-section-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
+  background: #DDD8D1;
+  color: #000000;
+  border: 2px solid #000000;
   border-radius: 6px;
   padding: 12px 20px;
   cursor: pointer;
   font-weight: 600;
-  margin-bottom: 20px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-left: 30px;
 }
 
 .save-section-btn:hover {
@@ -653,31 +665,45 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 40px;
-  margin: 0 -40px;
+  padding: 0;
+  margin: 0;
+  width: 100%;
 }
 
 .back-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 12px 20px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.next-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  color: white !important;
-  border: none !important;
+  background: #DDD8D1 !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
   border-radius: 6px !important;
   padding: 12px 20px !important;
   cursor: pointer !important;
   font-weight: 600 !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  margin-right: 50px !important;
+  margin-left: 30px !important;
+}
+
+.back-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0 15px #6772D8, 0 0 25px #6772D8, 0 0 35px #6772D8;
+  border: 2px solid #6772D8;
+  animation: nextBtnElectricGlow 0.6s ease-in-out;
+}
+
+@keyframes backBtnElectricGlow {
+  0% { box-shadow: 0 0 5px #6772D8; }
+  50% { box-shadow: 0 0 20px #6772D8, 0 0 30px #6772D8; }
+  100% { box-shadow: 0 0 15px #6772D8, 0 0 25px #6772D8, 0 0 35px #6772D8; }
+}
+
+.next-btn {
+  background: #DDD8D1 !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  border-radius: 6px !important;
+  padding: 12px 20px !important;
+  cursor: pointer !important;
+  font-weight: 600 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 .next-btn:hover {
@@ -693,37 +719,41 @@
   100% { box-shadow: 0 0 15px #6772D8, 0 0 25px #6772D8, 0 0 35px #6772D8; }
 }
 
-.back-btn {
-  background: #6c757d;
-}
+
 
 .final-actions {
   display: flex;
   gap: 15px;
+  justify-content: center;
+  padding: 30px 0;
+  margin-top: auto;
 }
 
 .save-profile-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 12px 25px;
+  padding: 16px 32px;
+  background: #DDD8D1;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  display: block;
 }
 
 .save-profile-btn:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 0 15px #6772D8, 0 0 25px #6772D8, 0 0 35px #6772D8;
-  border: 2px solid #6772D8;
-  animation: saveProfileBtnElectricGlow 0.6s ease-in-out;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 0 15px #3b82f6, 0 0 25px #3b82f6, 0 0 35px #3b82f6;
+  border-color: #3b82f6;
+  animation: saveProfileBlueGlow 0.6s ease-in-out;
 }
 
-@keyframes saveProfileBtnElectricGlow {
-  0% { box-shadow: 0 0 5px #6772D8; }
-  50% { box-shadow: 0 0 20px #6772D8, 0 0 30px #6772D8; }
-  100% { box-shadow: 0 0 15px #6772D8, 0 0 25px #6772D8, 0 0 35px #6772D8; }
+@keyframes saveProfileBlueGlow {
+  0% { box-shadow: 0 0 5px #3b82f6; }
+  50% { box-shadow: 0 0 20px #3b82f6, 0 0 30px #3b82f6; }
+  100% { box-shadow: 0 0 15px #3b82f6, 0 0 25px #3b82f6, 0 0 35px #3b82f6; }
 }
 
 .cancel-btn {

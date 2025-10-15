@@ -463,10 +463,14 @@ const MentorDashboard = ({ user, onLogout }) => {
             <span className="btn-icon">⚙</span>
             <span className="btn-text">Settings</span>
           </button>
-          <button className="nav-btn logout-btn" onClick={onLogout}>
+          <button 
+            className="nav-btn logout-nav-btn"
+            onClick={onLogout}
+          >
             <span className="btn-icon">🚪</span>
             <span className="btn-text">Logout</span>
           </button>
+
         </nav>
       </div>
 

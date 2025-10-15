@@ -223,7 +223,7 @@ const BlogSection = ({ user, userRole }) => {
             localStorage.removeItem(`${cacheKey}_time`);
             setLastFetch(null);
             loadBlogs();
-          }} className="refresh-btn">🔄</button>
+          }} className="refresh-btn">↻</button>
         </div>
       </div>
 
